@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bengal Lens</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
+    <meta name="theme-color" content="#1e293b">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root {
+            --header-bg: #1e293b; /* Dark Slate */
+            --header-text: #ffffff;
+            --accent: #f59e0b; /* Amber/Gold for "Lens" focus */
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #334155;
+            --source-tag: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+
+        /* --- Header --- */
+        header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-name {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .lens-highlight {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 4px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* --- News Feed --- */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .news-card {
+            background: var(--card);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0,0,0,0.05);
+            animation: fadeUp 0.5s ease-out;
+            transition: transform 0.2s;
+        }
+
+        .news-card:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .news-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #cbd5e1;
+        }
+
+        .content {
+            padding: 1.2rem;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .source-tag {
+            background: var(--source-tag);
+            color: #475569;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .time-tag {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .headline {
+            margin: 0 0 10px 0;
+            font-size: 1.25rem;
+            line-height: 1.35;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .snippet {
+            font-size: 0.95rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: var(--header-bg);
+            color: white;
+            text-decoration: none;
+            padding: 12px 0;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* --- Loading / Error --- */
+        .status-msg {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: black;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand-name">
+        B<span class="lens-highlight">Lens</span>
+    </div>
+    <div class="subtitle">Bengal Lens • Global Focus</div>
+</header>
+
+<div class="container" id="feedContainer">
+    <div class="status-msg" id="loader">Focusing lenses...</div>
+</div>
+
+<button class="refresh-btn" onclick="location.reload()">↻</button>
+
+<script>
+    // --- CONFIGURATION ---
+    // Using rss2json to convert RSS feeds to readable data
+    const API_BASE = "https://api.rss2json.com/v1/api.json?rss_url=";
+    
+    const SOURCES = [
+        {
+            name: "Al Jazeera",
+            url: "https://www.aljazeera.com/xml/rss/all.xml",
+            color: "#e67e22" // Orange accent for AJ
+        },
+        {
+            name: "Middle East Eye",
+            url: "https://www.middleeasteye.net/rss",
+            color: "#c0392b" // Red accent for MEE
+        }
+    ];
+
+    const container = document.getElementById('feedContainer');
+    const loader = document.getElementById('loader');
+
+    // --- MAIN FUNCTION ---
+    async function loadNews() {
+        try {
+            // 1. Fetch both feeds at the same time
+            const requests = SOURCES.map(src => fetch(API_BASE + encodeURIComponent(src.url)));
+            const responses = await Promise.all(requests);
+            const datas = await Promise.all(responses.map(r => r.json()));
+
+            // 2. Combine all articles into one big list
+            let allArticles = [];
+
+            datas.forEach((data, index) => {
+                if (data.status === 'ok') {
+                    // Add the source name to each article so we know where it came from
+                    const sourceInfo = SOURCES[index];
+                    const items = data.items.map(item => ({
+                        ...item,
+                        sourceName: sourceInfo.name,
+                        sourceColor: sourceInfo.color
+                    }));
+                    allArticles = allArticles.concat(items);
+                }
+            });
+
+            // 3. Sort by Date (Newest first)
+            allArticles.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+            // 4. Display
+            render(allArticles);
+
+        } catch (error) {
+            console.error(error);
+            loader.innerText = "Error loading news. Please check your connection.";
+        }
+    }
+
+    // --- RENDER FUNCTION ---
+    function render(articles) {
+        loader.style.display = 'none';
+
+        if (articles.length === 0) {
+            loader.style.display = 'block';
+            loader.innerText = "No news found right now.";
+            return;
+        }
+
+        articles.forEach(article => {
+            // Cleanup description (remove HTML tags)
+            let cleanDesc = article.description.replace(/<[^>]*>?/gm, '');
+            if (cleanDesc.length > 150) cleanDesc = cleanDesc.substring(0, 150) + "...";
+
+            // Determine Image (Use thumbnail, or enclosure, or fallback)
+            let imgUrl = article.thumbnail || article.enclosure?.link;
+            
+            // Fallback image if none exists
+            if (!imgUrl || !imgUrl.startsWith('http')) {
+                imgUrl = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&auto=format&fit=crop&q=60';
+            }
+
+            // Create HTML
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.innerHTML = `
+                <img src="${imgUrl}" class="news-image" loading="lazy">
+                <div class="content">
+                    <div class="meta-row">
+                        <span class="source-tag" style="color:${article.sourceColor}">
+                            ${article.sourceName}
+                        </span>
+                        <span class="time-tag">${formatDate(article.pubDate)}</span>
+                    </div>
+                    <h2 class="headline">${article.title}</h2>
+                    <p class="snippet">${cleanDesc}</p>
+                    <a href="${article.link}" target="_blank" class="read-btn">Read Full Story</a>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Helper: Make date look nice (e.g., "2 hours ago")
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+
+        if (diffHrs < 1) return "Just now";
+        if (diffHrs < 24) return diffHrs + "h ago";
+        return date.toLocaleDateString();
+    }
+
+    // Start
+    loadNews();
+
+</script>
+
+</body>
+</html>
