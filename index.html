@@ -16,7 +16,7 @@
             --header-bg: #1e293b; /* Dark Slate */
             --header-text: #ffffff;
             --accent: #f59e0b; /* Amber/Gold for "Lens" focus */
-            --bg: #f1f5f9;
+            --bg: #f8fafc;
             --card: #ffffff;
             --text: #334155;
             --source-tag: #e2e8f0;
@@ -35,7 +35,7 @@
         header {
             background: var(--header-bg);
             color: var(--header-text);
-            padding: 1.2rem;
+            padding: 1rem;
             text-align: center;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
             position: sticky;
@@ -45,13 +45,13 @@
 
         .brand-name {
             margin: 0;
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             font-weight: 800;
             letter-spacing: -0.5px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .lens-highlight {
@@ -59,11 +59,11 @@
         }
 
         .subtitle {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             opacity: 0.8;
             margin-top: 4px;
             font-weight: 400;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
         }
 
@@ -71,75 +71,72 @@
         .container {
             max-width: 600px;
             margin: 0 auto;
-            padding: 16px;
+            padding: 12px;
         }
 
         .news-card {
             background: var(--card);
-            border-radius: 16px;
+            border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             border: 1px solid rgba(0,0,0,0.05);
             animation: fadeUp 0.5s ease-out;
-            transition: transform 0.2s;
-        }
-
-        .news-card:active {
-            transform: scale(0.98);
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(15px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .news-image {
             width: 100%;
-            height: 220px;
+            height: 200px;
             object-fit: cover;
-            background-color: #cbd5e1;
+            background-color: #e2e8f0;
+            display: block;
         }
 
         .content {
-            padding: 1.2rem;
+            padding: 1rem;
         }
 
         .meta-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .source-tag {
-            background: var(--source-tag);
-            color: #475569;
-            padding: 4px 8px;
+            padding: 3px 8px;
             border-radius: 6px;
             font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f1f5f9;
         }
 
         .time-tag {
             font-size: 0.75rem;
             color: #94a3b8;
+            font-weight: 500;
         }
 
         .headline {
-            margin: 0 0 10px 0;
-            font-size: 1.25rem;
+            margin: 0 0 8px 0;
+            font-size: 1.15rem;
             line-height: 1.35;
             font-weight: 700;
             color: #0f172a;
         }
 
         .snippet {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: #64748b;
-            line-height: 1.6;
-            margin-bottom: 15px;
+            line-height: 1.5;
+            margin-bottom: 12px;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
@@ -153,37 +150,48 @@
             background: var(--header-bg);
             color: white;
             text-decoration: none;
-            padding: 12px 0;
-            border-radius: 10px;
+            padding: 10px 0;
+            border-radius: 8px;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+        
+        .read-btn:active {
+            opacity: 0.8;
         }
 
-        /* --- Loading / Error --- */
-        .status-msg {
-            text-align: center;
-            padding: 40px;
-            color: #64748b;
-            font-style: italic;
-        }
-
+        /* --- Floating Refresh Button --- */
         .refresh-btn {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
+            bottom: 25px;
+            right: 25px;
             background: var(--accent);
-            color: black;
+            color: #0f172a;
             border: none;
-            width: 50px;
-            height: 50px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             cursor: pointer;
             z-index: 200;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* --- Loading State --- */
+        .status-msg {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            font-size: 0.9rem;
         }
     </style>
 </head>
@@ -200,23 +208,22 @@
     <div class="status-msg" id="loader">Focusing lenses...</div>
 </div>
 
-<button class="refresh-btn" onclick="location.reload()">↻</button>
+<button class="refresh-btn" onclick="loadNews()">↻</button>
 
 <script>
     // --- CONFIGURATION ---
-    // Using rss2json to convert RSS feeds to readable data
     const API_BASE = "https://api.rss2json.com/v1/api.json?rss_url=";
     
     const SOURCES = [
         {
             name: "Al Jazeera",
             url: "https://www.aljazeera.com/xml/rss/all.xml",
-            color: "#e67e22" // Orange accent for AJ
+            color: "#d97706" // Darker Orange
         },
         {
             name: "Middle East Eye",
             url: "https://www.middleeasteye.net/rss",
-            color: "#c0392b" // Red accent for MEE
+            color: "#b91c1c" // Red
         }
     ];
 
@@ -225,18 +232,30 @@
 
     // --- MAIN FUNCTION ---
     async function loadNews() {
+        // Reset UI
+        container.innerHTML = "";
+        loader.style.display = "block";
+        loader.innerText = "Scanning live feeds...";
+
         try {
-            // 1. Fetch both feeds at the same time
-            const requests = SOURCES.map(src => fetch(API_BASE + encodeURIComponent(src.url)));
+            // THE FIX: "Cache Buster"
+            // We create a random number (timestamp)
+            const uniqueCode = new Date().getTime(); 
+
+            // We fetch the data, adding the random number to the URL.
+            // This forces the internet to give us a NEW copy, not an old one.
+            const requests = SOURCES.map(src => {
+                const uniqueUrl = `${src.url}?t=${uniqueCode}`;
+                return fetch(API_BASE + encodeURIComponent(uniqueUrl));
+            });
+
             const responses = await Promise.all(requests);
             const datas = await Promise.all(responses.map(r => r.json()));
 
-            // 2. Combine all articles into one big list
             let allArticles = [];
 
             datas.forEach((data, index) => {
                 if (data.status === 'ok') {
-                    // Add the source name to each article so we know where it came from
                     const sourceInfo = SOURCES[index];
                     const items = data.items.map(item => ({
                         ...item,
@@ -247,15 +266,21 @@
                 }
             });
 
-            // 3. Sort by Date (Newest first)
+            // --- FILTER: Remove news older than 24 hours ---
+            const twentyFourHoursAgo = new Date().getTime() - (24 * 60 * 60 * 1000);
+            allArticles = allArticles.filter(item => {
+                const itemTime = new Date(item.pubDate).getTime();
+                return itemTime > twentyFourHoursAgo;
+            });
+
+            // --- SORT: Newest First ---
             allArticles.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
 
-            // 4. Display
             render(allArticles);
 
         } catch (error) {
             console.error(error);
-            loader.innerText = "Error loading news. Please check your connection.";
+            loader.innerText = "Could not reach the server. Check internet.";
         }
     }
 
@@ -265,24 +290,23 @@
 
         if (articles.length === 0) {
             loader.style.display = 'block';
-            loader.innerText = "No news found right now.";
+            loader.innerHTML = "No breaking news in the last 24h.<br>Try again later.";
             return;
         }
 
         articles.forEach(article => {
-            // Cleanup description (remove HTML tags)
+            // Clean HTML from description
             let cleanDesc = article.description.replace(/<[^>]*>?/gm, '');
-            if (cleanDesc.length > 150) cleanDesc = cleanDesc.substring(0, 150) + "...";
+            if (cleanDesc.length > 130) cleanDesc = cleanDesc.substring(0, 130) + "...";
 
-            // Determine Image (Use thumbnail, or enclosure, or fallback)
+            // Find Image (Thumbnail -> Enclosure -> Placeholder)
             let imgUrl = article.thumbnail || article.enclosure?.link;
             
-            // Fallback image if none exists
+            // If no image found, use a professional placeholder
             if (!imgUrl || !imgUrl.startsWith('http')) {
-                imgUrl = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&auto=format&fit=crop&q=60';
+                imgUrl = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&auto=format&fit=crop&q=60';
             }
 
-            // Create HTML
             const card = document.createElement('div');
             card.className = 'news-card';
             card.innerHTML = `
@@ -303,22 +327,23 @@
         });
     }
 
-    // Helper: Make date look nice (e.g., "2 hours ago")
+    // --- TIME FORMATTER ---
     function formatDate(dateString) {
         const date = new Date(dateString);
         const now = new Date();
         const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / (1000 * 60));
         const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
 
-        if (diffHrs < 1) return "Just now";
+        if (diffMins < 60) return diffMins + "m ago";
         if (diffHrs < 24) return diffHrs + "h ago";
-        return date.toLocaleDateString();
+        return "Yesterday";
     }
 
-    // Start
+    // Start App
     loadNews();
-
 </script>
 
 </body>
 </html>
+            
